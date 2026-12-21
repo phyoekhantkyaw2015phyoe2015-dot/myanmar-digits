@@ -8,4 +8,24 @@ assert.equal(convert('၀၀4၂'), '0042');
 assert.equal(convert('ဝ ၀ ကျပ်\n၅.၂%'), 'ဝ 0 ကျပ်\n5.2%');
 assert.equal(convert(''), '');
 assert.equal(convert('📦 ၁၂,500', true), '📦 ၁၂,၅၀၀');
-console.log('6 checks passed');
+assert.equal(convert('٠١٢ １２３ ႐႑'), '٠١٢ １２３ ႐႑');
+assert.equal(convert('၀၀၁.၀၅%'), '001.05%');
+const input = 'ID-00042 / -5.20';
+assert.equal(convert(convert(input, true)), input);
+assert.equal(convert(convert('၁၂3', true), true), '၁၂၃');
+
+const elements = {};
+const document = { getElementById(id) {
+  return elements[id] ??= { setAttribute(k,v){ this[k] = v; }, focus(){} };
+}};
+require('node:vm').runInNewContext(code + '\n' + html.split('<script>')[1].split('</script>')[0], { document });
+assert.equal(elements.count.textContent, '5 digits changed');
+elements.local.onclick();
+assert.equal(elements.result.value.endsWith('#၀၀၄၂'), true);
+elements.clear.onclick();
+assert.equal(elements.result.value, '');
+assert.equal(elements.save.disabled, true);
+assert.equal(elements.copy.disabled, true);
+elements.example.onclick();
+assert.equal(elements.copy.disabled, false);
+console.log('16 checks passed');

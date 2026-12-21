@@ -9,18 +9,30 @@ textarea{display:block;width:100%;box-sizing:border-box;padding:18px;border:1px 
 button{background:#13574e;color:white;padding:12px 18px;font:bold 16px system-ui;border:0;border-radius:30px;margin:0 4px 12px 0;cursor:pointer}
 button[aria-pressed=false]{background:#dde7de;color:#173c39}
 label{font-weight:bold}output{margin-left:8px}
+body{margin:4vh auto}small{color:#176254}button{cursor:pointer;min-height:46px}
+button:focus-visible,textarea:focus-visible{outline:3px solid #995000;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+#clear,#save,#example{background:transparent;color:#174b43;border:1px solid #94aaa4}
+.tools{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+#count{font-size:.9rem;color:#426459}
+footer{margin-top:18px;border-top:1px solid #94aaa4;padding-top:12px;font-size:.88rem}
+a{color:#13574e}
+@media(min-width:850px){body{max-width:1000px}.panes{display:grid;grid-template-columns:1fr 1fr;gap:20px}textarea{height:260px}}
 </style>
 <main><small>၀၁၂၃၄၅၆၇၈၉ &nbsp; / &nbsp; OFFLINE TOOL</small>
 <h1>Myanmar Digits</h1>
 <p>Convert numbers in messages, receipts or prompts. Your text stays on this device.</p>
-<label for="source">Original text</label>
-<textarea rows="3" id="source">စုစုပေါင်း ၁၂,၅၀၀ ကျပ်
-Order #0042</textarea>
-<button id="latin" aria-pressed="true">To 0123</button>
-<button id="local" aria-pressed="false">To ၀၁၂၃</button>
-<div><label for="result">Converted text</label>
-<textarea rows="3" id="result" readonly></textarea></div>
-<button id="copy">Copy result</button><output id="status"></output>
+<div class="tools"><div><button id="latin" aria-pressed="true">To 0123</button>
+<button id="local" aria-pressed="false">To ၀၁၂၃</button></div>
+<div><button id="example">Example</button><button id="clear">Clear</button></div></div>
+<div class="panes">
+<div><label for="source">Original text</label>
+<textarea rows="4" id="source" spellcheck="false" autocomplete="off" placeholder="Paste text here"></textarea></div>
+<div><div class="tools"><label for="result">Converted text</label><span id="count"></span></div>
+<textarea rows="4" id="result" spellcheck="false" readonly></textarea></div></div>
+<button id="copy">Copy result</button><button id="save">Save .txt</button><output id="status"></output>
+<footer>Myanmar zero <b>၀</b> changes to 0. The letter <b>ဝ</b> stays the same. &nbsp;
+<a href="https://github.com/phyoekhantkyaw2015phyoe2015-dot/myanmar-digits">Source on GitHub</a></footer>
 </main>
 <script id="core">
 function convert(text, toMyanmar = false) {
@@ -38,8 +50,23 @@ function render() {
   el('result').value = convert(el('source').value, myanmar);
   el('latin').setAttribute('aria-pressed', String(!myanmar));
   el('local').setAttribute('aria-pressed', String(myanmar));
+  const n = (el('source').value.match(myanmar ? /[0-9]/g : /[၀-၉]/g) || []).length;
+  el('count').textContent = n + (n === 1 ? ' digit changed' : ' digits changed');
+  el('save').disabled = el('copy').disabled = !el('source').value;
   el('status').textContent = '';
 }
+const sample = `စုစုပေါင်း ၁၂,၅၀၀ ကျပ်
+Order #0042`;
+el('source').value = sample;
+el('clear').onclick = () => { el('source').value = ''; render(); el('source').focus(); };
+el('example').onclick = () => { el('source').value = sample; render(); };
+el('save').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([el('result').value], {type:'text/plain;charset=utf-8'}));
+  link.download = 'myanmar-digits.txt';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+};
 el('source').oninput = render;
 el('latin').onclick = () => { myanmar = false; render(); };
 el('local').onclick = () => { myanmar = true; render(); };
