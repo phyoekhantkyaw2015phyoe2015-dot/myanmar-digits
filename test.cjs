@@ -1,0 +1,11 @@
+const assert = require('node:assert/strict');
+const html = require('node:fs').readFileSync(__dirname + '/index.html','utf8');
+const code = html.split('<script id="core">')[1].split('</script>')[0];
+const convert = require('node:vm').runInNewContext(code + '\nconvert');
+assert.equal(convert('၀၁၂၃၄၅၆၇၈၉'), '0123456789');
+assert.equal(convert('0123456789', true), '၀၁၂၃၄၅၆၇၈၉');
+assert.equal(convert('၀၀4၂'), '0042');
+assert.equal(convert('ဝ ၀ ကျပ်\n၅.၂%'), 'ဝ 0 ကျပ်\n5.2%');
+assert.equal(convert(''), '');
+assert.equal(convert('📦 ၁၂,500', true), '📦 ၁၂,၅၀၀');
+console.log('6 checks passed');

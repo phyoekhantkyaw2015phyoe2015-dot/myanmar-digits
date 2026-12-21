@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Myanmar Digits</title>
+<style>
+body{margin:6vh auto;padding:0 5%;max-width:740px;background:#f7f5ed;color:#173c39;font:17px/1.6 system-ui}
+h1{font-size:clamp(32px,6vw,54px);letter-spacing:-.05em;margin:0}
+small{letter-spacing:.12em;font-weight:bold}
+textarea{display:block;width:100%;box-sizing:border-box;padding:18px;border:1px solid #94aaa4;border-radius:14px;font:20px/2 system-ui;margin:8px 0 16px}
+button{background:#13574e;color:white;padding:12px 18px;font:bold 16px system-ui;border:0;border-radius:30px;margin:0 4px 12px 0;cursor:pointer}
+button[aria-pressed=false]{background:#dde7de;color:#173c39}
+label{font-weight:bold}output{margin-left:8px}
+</style>
+<main><small>၀၁၂၃၄၅၆၇၈၉ &nbsp; / &nbsp; OFFLINE TOOL</small>
+<h1>Myanmar Digits</h1>
+<p>Convert numbers in messages, receipts or prompts. Your text stays on this device.</p>
+<label for="source">Original text</label>
+<textarea rows="3" id="source">စုစုပေါင်း ၁၂,၅၀၀ ကျပ်
+Order #0042</textarea>
+<button id="latin" aria-pressed="true">To 0123</button>
+<button id="local" aria-pressed="false">To ၀၁၂၃</button>
+<div><label for="result">Converted text</label>
+<textarea rows="3" id="result" readonly></textarea></div>
+<button id="copy">Copy result</button><output id="status"></output>
+</main>
+<script id="core">
+function convert(text, toMyanmar = false) {
+  const offset = 0x1040 - 0x30;
+  const pattern = toMyanmar ? /[0-9]/g : /[\u1040-\u1049]/g;
+  return text.replace(pattern, digit =>
+    String.fromCharCode(digit.charCodeAt(0) + (toMyanmar ? offset : -offset))
+  );
+}
+</script>
+<script>
+const el = id => document.getElementById(id);
+let myanmar = false;
+function render() {
+  el('result').value = convert(el('source').value, myanmar);
+  el('latin').setAttribute('aria-pressed', String(!myanmar));
+  el('local').setAttribute('aria-pressed', String(myanmar));
+  el('status').textContent = '';
+}
+el('source').oninput = render;
+el('latin').onclick = () => { myanmar = false; render(); };
+el('local').onclick = () => { myanmar = true; render(); };
+el('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(el('result').value);
+    el('status').textContent = 'Copied';
+  } catch {
+    el('result').select();
+    el('status').textContent = 'Use your device’s Copy command.';
+  }
+};
+render();
+</script></html>
