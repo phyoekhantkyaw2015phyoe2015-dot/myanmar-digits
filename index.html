@@ -2,14 +2,14 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Myanmar Digits</title>
 <style>
-body{margin:6vh auto;padding:0 5%;max-width:740px;background:#f7f5ed;color:#173c39;font:17px/1.6 system-ui}
+body{margin:4vh auto;padding:0 5%;max-width:740px;background:#f7f5ed;color:#173c39;font:17px/1.6 system-ui}
 h1{font-size:clamp(32px,6vw,54px);letter-spacing:-.05em;margin:0}
 small{letter-spacing:.12em;font-weight:bold}
 textarea{display:block;width:100%;box-sizing:border-box;padding:18px;border:1px solid #94aaa4;border-radius:14px;font:20px/2 system-ui;margin:8px 0 16px}
-button{background:#13574e;color:white;padding:12px 18px;font:bold 16px system-ui;border:0;border-radius:30px;margin:0 4px 12px 0;cursor:pointer}
+button{background:#13574e;color:white;padding:12px 18px;font:600 16px/1.6 system-ui;border:0;border-radius:30px;margin:0 4px 12px 0;cursor:pointer}
 button[aria-pressed=false]{background:#dde7de;color:#173c39}
 label{font-weight:bold}output{margin-left:8px}
-body{margin:4vh auto}small{color:#176254}button{cursor:pointer;min-height:46px}
+small{color:#176254}button{cursor:pointer;min-height:46px}
 button:focus-visible,textarea:focus-visible{outline:3px solid #995000;outline-offset:3px}
 button:disabled{opacity:.55;cursor:default}
 #clear,#save,#example{background:transparent;color:#174b43;border:1px solid #94aaa4}
@@ -18,21 +18,30 @@ button:disabled{opacity:.55;cursor:default}
 footer{margin-top:18px;border-top:1px solid #94aaa4;padding-top:12px;font-size:.88rem}
 a{color:#13574e}
 @media(min-width:850px){body{max-width:1000px}.panes{display:grid;grid-template-columns:1fr 1fr;gap:20px}textarea{height:260px}}
+#lang{background:transparent;color:#13574e;border:1px solid #94aaa4}
+#open{background:#dde7de;color:#173c39}
+#lang,#open{margin-right:0}
+#status{display:block;margin:0;overflow-wrap:anywhere}
+html:lang(my){line-height:2}
+@media(max-width:540px){button{font-size:15px;padding:9px 13px}textarea{font-size:17px}small{font-size:12px}}
 </style>
-<main><small>၀၁၂၃၄၅၆၇၈၉ &nbsp; / &nbsp; OFFLINE TOOL</small>
+<body>
+<main>
+<div class="tools"><small>၀၁၂၃၄၅၆၇၈၉ &nbsp; / &nbsp; v1.0</small><button id="lang" lang="my">မြန်မာ</button></div>
 <h1>Myanmar Digits</h1>
-<p>Convert numbers in messages, receipts or prompts. Your text stays on this device.</p>
+<p id="intro"></p>
 <div class="tools"><div><button id="latin" aria-pressed="true">To 0123</button>
 <button id="local" aria-pressed="false">To ၀၁၂၃</button></div>
-<div><button id="example">Example</button><button id="clear">Clear</button></div></div>
+<div><button id="example">Example</button><button id="clear">Clear</button><button id="open">Open .txt</button>
+<input type="file" id="file" accept=".txt,text/plain" hidden></div></div>
 <div class="panes">
-<div><label for="source">Original text</label>
-<textarea rows="4" id="source" spellcheck="false" autocomplete="off" placeholder="Paste text here"></textarea></div>
-<div><div class="tools"><label for="result">Converted text</label><span id="count"></span></div>
+<div><label for="source" id="original">Original text</label>
+<textarea rows="4" id="source" spellcheck="false" autocomplete="off"></textarea></div>
+<div><div class="tools"><label for="result" id="converted">Converted text</label><span id="count"></span></div>
 <textarea rows="4" id="result" spellcheck="false" readonly></textarea></div></div>
-<button id="copy">Copy result</button><button id="save">Save .txt</button><output id="status"></output>
-<footer>Myanmar zero <b>၀</b> changes to 0. The letter <b>ဝ</b> stays the same. &nbsp;
-<a href="https://github.com/phyoekhantkyaw2015phyoe2015-dot/myanmar-digits">Source on GitHub</a></footer>
+<button id="copy">Copy result</button><button id="save">Save .txt</button><output id="status" aria-live="polite"></output>
+<footer><span id="note"></span> &nbsp;
+<a id="github" href="https://github.com/phyoekhantkyaw2015phyoe2015-dot/myanmar-digits">Source on GitHub</a></footer>
 </main>
 <script id="core">
 function convert(text, toMyanmar = false) {
@@ -46,12 +55,53 @@ function convert(text, toMyanmar = false) {
 <script>
 const el = id => document.getElementById(id);
 let myanmar = false;
+let burmese = false;
+const labels = {
+  intro: ['Paste text or open a UTF-8 .txt file up to 1 MiB. Your text stays on this device.',
+          'စာသားကို ကူးထည့်ပါ သို့မဟုတ် 1 MiB အထိရှိသော UTF-8 .txt ဖိုင်ကို ဖွင့်ပါ။ စာသားကို ဤစက်ပေါ်တွင်သာ ပြောင်းပေးပါသည်။'],
+  latin: ['To 0123', '0123 သို့'], local: ['To ၀၁၂၃', '၀၁၂၃ သို့'],
+  example: ['Example', 'နမူနာ'], clear: ['Clear', 'ရှင်းမည်'],
+  open: ['Open .txt', '.txt ဖွင့်မည်'], save: ['Save .txt', '.txt သိမ်းမည်'],
+  original: ['Original text', 'မူရင်းစာသား'], converted: ['Converted text', 'ပြောင်းပြီးစာသား'],
+  copy: ['Copy result', 'ကူးယူမည်'], github: ['Source on GitHub', 'GitHub တွင် ကုဒ်ကြည့်ရန်'],
+  note: ['Myanmar zero ၀ converts to 0. The letter ဝ stays the same.', 'သုည ၀ ကို 0 သို့ ပြောင်းပေးသည်။ ဝ လုံးကို မပြောင်းပါ။']
+};
+function translate() {
+  document.documentElement.lang = burmese ? 'my' : 'en';
+  el('lang').lang = burmese ? 'en' : 'my';
+  el('lang').textContent = burmese ? 'English' : 'မြန်မာ';
+  for (const [id, pair] of Object.entries(labels)) el(id).textContent = pair[Number(burmese)];
+  el('source').placeholder = burmese ? 'စာသားကို ဤနေရာတွင် ကူးထည့်ပါ' : 'Paste text here';
+  render();
+}
+el('lang').onclick = () => { burmese = !burmese; translate(); };
+let revision = 0;
+el('open').onclick = () => el('file').click();
+el('file').onchange = async () => {
+  const file = el('file').files[0];
+  if (!file) return;
+  el('file').value = '';
+  const ticket = ++revision;
+  try {
+    if (!/\.txt$/i.test(file.name) || file.size > 1048576) throw Error();
+    const text = new TextDecoder('utf-8', {fatal: true}).decode(await file.arrayBuffer());
+    if (ticket !== revision) return;
+    if (text.includes('\0')) throw Error();
+    el('source').value = text;
+    render();
+  } catch {
+    if (ticket === revision) el('status').textContent = burmese
+      ? '1 MiB ထက်မကြီးသော UTF-8 .txt ဖိုင်ကို ရွေးပါ။'
+      : 'Choose a valid UTF-8 .txt file up to 1 MiB. Your text is unchanged.';
+  }
+};
 function render() {
+  revision++;
   el('result').value = convert(el('source').value, myanmar);
   el('latin').setAttribute('aria-pressed', String(!myanmar));
   el('local').setAttribute('aria-pressed', String(myanmar));
   const n = (el('source').value.match(myanmar ? /[0-9]/g : /[၀-၉]/g) || []).length;
-  el('count').textContent = n + (n === 1 ? ' digit changed' : ' digits changed');
+  el('count').textContent = burmese ? convert(String(n), true) + ' လုံး ပြောင်းပြီး' : n + (n === 1 ? ' digit changed' : ' digits changed');
   el('save').disabled = el('copy').disabled = !el('source').value;
   el('status').textContent = '';
 }
@@ -73,11 +123,11 @@ el('local').onclick = () => { myanmar = true; render(); };
 el('copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText(el('result').value);
-    el('status').textContent = 'Copied';
+    el('status').textContent = burmese ? 'ကူးယူပြီးပါပြီ' : 'Copied';
   } catch {
     el('result').select();
-    el('status').textContent = 'Use your device’s Copy command.';
+    el('status').textContent = burmese ? 'ရွေးထားသောစာကို ကူးယူပါ။' : 'Use your device’s Copy command.';
   }
 };
-render();
-</script></html>
+translate();
+</script></body></html>

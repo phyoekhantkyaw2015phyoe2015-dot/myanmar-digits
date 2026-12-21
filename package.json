@@ -1,0 +1,22 @@
+{
+  "name": "myanmar-digits",
+  "version": "1.0.0",
+  "description": "Convert Myanmar and ASCII digits without changing surrounding text or leading zeros.",
+  "license": "MIT",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "test.cjs",
+    "index.html"
+  ],
+  "scripts": {
+    "test": "node test.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phyoekhantkyaw2015phyoe2015-dot/myanmar-digits.git"
+  },
+  "homepage": "https://phyoekhantkyaw2015phyoe2015-dot.github.io/myanmar-digits/"
+}
